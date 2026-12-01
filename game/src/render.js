@@ -347,36 +347,81 @@ function drawCampfire(ctx, item, elapsed) {
 }
 
 function drawShelter(ctx, item) {
+  const tier = item.tier || 1;
+  const w = 150;
+  const h = 120;
   ctx.save();
   ctx.translate(item.x, item.y);
+  // ground shadow
   ctx.fillStyle = PAL.shadow;
   ctx.beginPath();
-  ctx.ellipse(4, 12, 40, 16, 0, 0, TAU);
+  ctx.ellipse(0, h / 2 + 12, w / 2 + 6, 18, 0, 0, TAU);
   ctx.fill();
+  // walls
+  ctx.fillStyle = '#c9b08a';
+  ctx.fillRect(-w / 2, -h / 2 + 24, w, h - 24);
   ctx.strokeStyle = PAL.woodDark;
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(-w / 2, -h / 2 + 24, w, h - 24);
+  // slanted roof
+  ctx.fillStyle = '#6b4a2f';
   ctx.beginPath();
-  ctx.moveTo(-30, 14);
-  ctx.lineTo(-16, -24);
-  ctx.moveTo(30, 14);
-  ctx.lineTo(16, -28);
-  ctx.stroke();
-  ctx.fillStyle = PAL.fibre;
-  ctx.beginPath();
-  ctx.moveTo(-30, 8);
-  ctx.lineTo(-16, -28);
-  ctx.lineTo(20, -30);
-  ctx.lineTo(32, 8);
+  ctx.moveTo(-w / 2 - 10, -h / 2 + 26);
+  ctx.lineTo(0, -h / 2 - 26);
+  ctx.lineTo(w / 2 + 10, -h / 2 + 26);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(91,63,39,0.55)';
-  ctx.lineWidth = 1.4;
-  for (let i = -2; i <= 2; i++) {
-    ctx.beginPath();
-    ctx.moveTo(i * 11 - 8, -26);
-    ctx.lineTo(i * 11 + 2, 8);
-    ctx.stroke();
+  ctx.strokeStyle = PAL.woodDark;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  // door
+  ctx.fillStyle = PAL.woodDark;
+  ctx.fillRect(-18, h / 2 - 44, 36, 44);
+  ctx.fillStyle = PAL.ore;
+  ctx.beginPath();
+  ctx.arc(10, h / 2 - 22, 3, 0, TAU);
+  ctx.fill();
+  // window with warm light
+  ctx.fillStyle = 'rgba(255, 200, 120, 0.92)';
+  ctx.fillRect(26, -8, 34, 30);
+  ctx.strokeStyle = PAL.woodDark;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(26, -8, 34, 30);
+  ctx.beginPath();
+  ctx.moveTo(43, -8);
+  ctx.lineTo(43, 22);
+  ctx.moveTo(26, 7);
+  ctx.lineTo(60, 7);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 180, 90, 0.22)';
+  ctx.fillRect(22, -12, 42, 38);
+  // smoke if tier 2-3
+  if (tier >= 2) {
+    ctx.strokeStyle = 'rgba(200, 205, 220, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-12 - i * 6, -h / 2 - 28);
+      ctx.quadraticCurveTo(-18 - i * 6, -h / 2 - 46 - i * 6, -10 - i * 6, -h / 2 - 66 - i * 8);
+      ctx.stroke();
+    }
   }
+  // nameplate
+  ctx.fillStyle = PAL.parch;
+  rr(ctx, -48, h / 2 + 16, 96, 20, 4);
+  ctx.fill();
+  ctx.strokeStyle = PAL.ink;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = PAL.ink;
+  ctx.font = 'bold 11px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const roman = ['', 'I', 'II', 'III'][tier] || String(tier);
+  ctx.fillText('SHELTER ' + roman, 0, h / 2 + 26);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
   ctx.restore();
 }
 
@@ -403,7 +448,7 @@ function drawBuilt(ctx, g) {
 
 function drawPlayer(ctx, g) {
   const p = g.player;
-  const scale = p.drawScale || 1;
+  const scale = p.drawScale || 3;
   ctx.save();
   ctx.translate(p.x, p.y);
   // ground shadow
@@ -414,6 +459,7 @@ function drawPlayer(ctx, g) {
   ctx.save();
   ctx.scale(scale, scale);
   ctx.rotate(p.facing + Math.PI / 2);
+  // cloak
   ctx.fillStyle = '#2c4743';
   ctx.beginPath();
   ctx.moveTo(-9, 9);
@@ -423,25 +469,39 @@ function drawPlayer(ctx, g) {
   ctx.lineTo(9, 9);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = '#fff6d6';
-  ctx.globalAlpha = 0.85;
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = PAL.paper;
+  ctx.lineWidth = 2.2;
   ctx.stroke();
-  ctx.globalAlpha = 1;
+  // head
   ctx.fillStyle = '#1c302e';
   ctx.beginPath();
   ctx.arc(0, -10, 8.5, 0, TAU);
   ctx.fill();
-  ctx.strokeStyle = '#fff6d6';
+  ctx.strokeStyle = PAL.paper;
   ctx.lineWidth = 1.8;
   ctx.stroke();
   ctx.fillStyle = '#d7c49a';
   ctx.beginPath();
   ctx.arc(0, -8, 4.6, 0, TAU);
   ctx.fill();
+  // legs
   ctx.fillStyle = PAL.woodDark;
   ctx.fillRect(-7, 7, 5, 5);
   ctx.fillRect(3, 7, 5, 5);
+  // arm holding lantern
+  ctx.strokeStyle = PAL.woodDark;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(6, -2);
+  ctx.lineTo(12, -8);
+  ctx.stroke();
+  ctx.fillStyle = PAL.fireCore;
+  ctx.beginPath();
+  ctx.arc(14, -10, 4.2, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = PAL.paper;
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
   if (p.spear) {
     ctx.strokeStyle = PAL.wood;
     ctx.lineWidth = 2.5;
@@ -472,22 +532,13 @@ function drawPlayer(ctx, g) {
     ctx.arc(0, 0, 18 * scale, 0, TAU);
     ctx.stroke();
   }
-  if (g.crackRing) {
-    ctx.strokeStyle = 'rgba(200,60,50,0.55)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 52 * scale, 0, TAU);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
   ctx.restore();
 }
 
 function drawHound(ctx, c) {
   ctx.save();
   ctx.translate(c.x, c.y);
-  ctx.scale(c.scale, c.scale);
+  ctx.scale(c.scale * 1.8, c.scale * 1.8);
   ctx.rotate(c.facing);
   ctx.fillStyle = 'rgba(5,8,20,0.4)';
   ctx.beginPath();
@@ -553,7 +604,7 @@ function drawWasp(ctx, c, elapsed) {
   const hover = Math.sin(elapsed * 6 + c.phase) * 5;
   ctx.save();
   ctx.translate(c.x, c.y + hover);
-  ctx.scale(c.scale, c.scale);
+  ctx.scale(c.scale * 1.8, c.scale * 1.8);
   ctx.rotate(c.facing);
   ctx.fillStyle = 'rgba(5,8,20,0.25)';
   ctx.beginPath();
@@ -603,15 +654,52 @@ function drawWasp(ctx, c, elapsed) {
   ctx.arc(8, -3, 1.5, 0, TAU);
   ctx.arc(8, 3, 1.5, 0, TAU);
   ctx.fill();
+  if (c.glowingEyes) {
+    ctx.fillStyle = 'rgba(255, 230, 166, 0.55)';
+    ctx.beginPath();
+    ctx.arc(8, -3, 5, 0, TAU);
+    ctx.arc(8, 3, 5, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCreatureLabel(ctx, g, c, name) {
+  const z = g.camera.zoom || 1;
+  const scale = (c.scale || 1) * 1.8;
+  const yOff = c.kind === 'hound' ? 52 * scale : 38 * scale;
+  ctx.save();
+  ctx.translate(c.x, c.y - yOff);
+  ctx.scale(1 / z, 1 / z);
+  ctx.fillStyle = 'rgba(8, 16, 16, 0.62)';
+  rr(ctx, -58, -11, 116, 20, 4);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232, 223, 198, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = PAL.paper;
+  ctx.font = 'bold 11px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(name, 0, 0);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
   ctx.restore();
 }
 
 function drawActors(ctx, g) {
+  const night = nightAmount(g.time);
   drawPlayer(ctx, g);
   for (const c of g.creatures) {
     if (c.respawn > 0) continue;
-    if (c.kind === 'hound') drawHound(ctx, c);
-    else drawWasp(ctx, c, g.elapsed);
+    c.glowingEyes = night > 0.2;
+    if (c.kind === 'hound') {
+      drawHound(ctx, c);
+      drawCreatureLabel(ctx, g, c, 'GLOOMHOUND');
+    } else {
+      drawWasp(ctx, c, g.elapsed);
+      drawCreatureLabel(ctx, g, c, 'WIRE WASP');
+    }
   }
 }
 

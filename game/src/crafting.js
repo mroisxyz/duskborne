@@ -19,9 +19,11 @@ export function craftRecipe(recipe, player, world, game) {
   } else if (recipe.id === 'lantern') {
     world.built.push({ type: 'lantern', x: player.x, y: player.y });
     player.lantern = true;
-  } else if (recipe.id === 'shelter') {
-    world.built.push({ type: 'shelter', x: player.x - 62, y: player.y - 18 });
+  } else if (recipe.id.startsWith('shelter')) {
+    const tier = Number(recipe.id.replace('shelter', '')) || 1;
+    world.built.push({ type: 'shelter', x: player.x - 62, y: player.y - 18, tier });
     player.shelter = true;
+    player.shelterTier = Math.max(player.shelterTier || 0, tier);
   }
   game.toast = { text: recipe.label + ' RAISED  ·  ' + recipe.note, t: 2.6 };
   game.recipeIndex = (game.recipeIndex + 1) % RECIPES.length;

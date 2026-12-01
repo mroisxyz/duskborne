@@ -25,6 +25,7 @@ function nightAmount(time) {
 
 export function updateCreatures(creatures, player, world, dt, game) {
   const night = nightAmount(game.time);
+  const wave = (game && game.wave) || 1;
   const lights = lightSources(world, player);
   for (const creature of creatures) {
     creature.cool = Math.max(0, creature.cool - dt);
@@ -45,7 +46,7 @@ export function updateCreatures(creatures, player, world, dt, game) {
         dx = player.x - creature.x;
         dy = player.y - creature.y;
         const d = Math.hypot(dx, dy) || 1;
-        const speed = 74 + night * 46;
+        const speed = 74 + night * 46 + (wave - 1) * 12;
         dx = (dx / d) * speed;
         dy = (dy / d) * speed;
       } else {
@@ -87,7 +88,7 @@ export function updateCreatures(creatures, player, world, dt, game) {
       game.shake = Math.max(game.shake, creature.kind === 'hound' ? 8 : 4);
       game.lastHit = creature.kind;
       creature.cool = creature.kind === 'hound' ? 1.5 : 1.1;
-      game.toast = { text: (creature.kind === 'hound' ? 'GLOOMHOUND' : 'MIRE WASP') + ' STRIKE  -' + damage + ' HEALTH', t: 2.1 };
+      game.toast = { text: (creature.kind === 'hound' ? 'GLOOMHOUND' : 'WIRE WASP') + ' STRIKE  -' + damage + ' HEALTH', t: 2.1 };
     }
   }
 }
@@ -107,7 +108,8 @@ export function resolveAttack(creatures, player, game) {
     creature.y += (dy / d) * 42;
     if (creature.hp <= 0) {
       creature.respawn = 14;
-      game.toast = { text: (creature.kind === 'hound' ? 'GLOOMHOUND' : 'MIRE WASP') + ' DRIVEN OFF', t: 1.8 };
+      game.toast = { text: (creature.kind === 'hound' ? 'GLOOMHOUND' : 'WIRE WASP') + ' DRIVEN OFF', t: 1.8 };
+      game.threatsThisNight = (game.threatsThisNight || 0) + 1;
     }
   }
 }

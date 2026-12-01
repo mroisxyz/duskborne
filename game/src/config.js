@@ -4,6 +4,7 @@
 export const CANVAS = Object.freeze({ width: 1280, height: 720 });
 export const WORLD = Object.freeze({ width: 1920, height: 1200 });
 export const DAY_SECONDS = 200;
+export const NIGHTS = 3;
 export const VIEW = Object.freeze({ sky: 96, grid: 80 });
 
 export const PAL = Object.freeze({
@@ -51,7 +52,12 @@ export const RECIPES = Object.freeze([
   { id: 'campfire', label: 'CAMPFIRE', cost: { timber: 3, ore: 2 }, note: 'light holds the dark back' },
   { id: 'spear', label: 'SPEAR', cost: { timber: 2, fibre: 3 }, note: 'longer reach, heavier blow' },
   { id: 'lantern', label: 'LANTERN', cost: { ore: 2, fibre: 2 }, note: 'a light that walks with you' },
-  { id: 'shelter', label: 'SHELTER', cost: { timber: 4, fibre: 3 }, note: 'slower hunger, safer rest' },
+  { id: 'shelter1', label: 'SHELTER I', cost: { timber: 4, fibre: 3 }, note: 'slower hunger, safer rest' },
+  { id: 'shelter2', label: 'SHELTER II', cost: { timber: 6, fibre: 4 }, note: 'health mends at dawn' },
+  { id: 'shelter3', label: 'SHELTER III', cost: { timber: 8, fibre: 5, ore: 2 }, note: 'stone hearth, full recovery' },
 ]);
 
-export const SHOTS = Object.freeze(['cover', 'gather', 'night', 'danger']);
+export const SHELTER_HUNGER_SAVE = Object.freeze([0, 0.75, 1.1, 1.45]);
+export const SHELTER_REST_HEAL = Object.freeze([0, 0, 14, 28]);
+
+export const SHOTS = Object.freeze(['cover', 'gather', 'night', 'dawn']);

@@ -149,7 +149,7 @@ export function drawHUD(ctx, g) {
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = PAL.ink;
-  ctx.font = 'bold 18px Georgia, serif';
+  ctx.font = 'bold 21px Georgia, serif';
   ctx.fillText(g.objective, 474, 48);
 
   panel(ctx, 972, 22, 284, 124);
@@ -164,7 +164,10 @@ export function drawHUD(ctx, g) {
 
   const threat = nearestThreat(g);
   if (threat.creature && threat.distance < 780) {
-    const name = threat.creature.kind === 'hound' ? 'GLOOMHOUND' : 'MIRE WASP';
+    const name = threat.creature.kind === 'hound' ? 'GLOOMHOUND' : 'WIRE WASP';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.fillText('NEAREST THREAT', 986, 148);
     panel(ctx, 972, 154, 284, 34);
     ctx.fillStyle = PAL.hp;
     ctx.font = 'bold 13px ui-monospace, monospace';
@@ -253,6 +256,21 @@ export function drawHUD(ctx, g) {
     ctx.fillText('PAUSED', 640, 352);
     ctx.font = '12px ui-monospace, monospace';
     ctx.fillText('PRESS P TO CONTINUE', 640, 384);
+    ctx.textAlign = 'left';
+  }
+  if (g.dawnCard && (g.dawnTimer || 0) > 0) {
+    ctx.fillStyle = 'rgba(8, 16, 16, 0.5)';
+    ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
+    panel(ctx, 360, 170, 560, 340);
+    ctx.fillStyle = PAL.ink;
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('DAWN AFTER NIGHT ' + (g.dawnCard.night || 0), 640, 232);
+    ctx.font = 'bold 22px ui-monospace, monospace';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.fillText('SHELTER TIER: ' + (g.dawnCard.shelterTier || 0), 640, 300);
+    ctx.fillText('THREATS REPELLED: ' + (g.dawnCard.threats || 0), 640, 340);
+    ctx.fillText('HUNGER REMAINING: ' + (g.dawnCard.hunger || 0) + '%', 640, 380);
     ctx.textAlign = 'left';
   }
   ctx.restore();

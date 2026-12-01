@@ -1,7 +1,7 @@
 // The loop is frame-rate independent and never consults a clock or random source.
 // Runs either the live game loop or a single deterministic shot frame.
 // Boot: a single rendered frame for screenshot routes, or the playable loop.
-import { CANVAS, DAY_SECONDS, RECIPES, SHOTS, WORLD } from './config.js';
+import { CANVAS, DAY_SECONDS, RECIPES, SHOTS, WORLD, NIGHTS, SHELTER_REST_HEAL } from './config.js';
 import { createWorld, findSite, harvestSite, nearestBuilt } from './world.js';
 import { createPlayer, addItem, itemCount, eatSelected, updatePlayer } from './player.js';
 import { createCreatures, updateCreatures, resolveAttack } from './creatures.js';
@@ -37,6 +37,8 @@ function newGame(seedValue) {
     weather: 'clear', shake: 0, toast: null, recipeIndex: 0,
     objective: 'Gather timber and ore, then raise a campfire',
     fx: { gather: null }, lastHit: null, paused: false, shot: false,
+    wave: 1, night: 0, threatsRepelled: 0, threatsThisNight: 0,
+    dawnCard: null, dawnTimer: 0, nightsTotal: NIGHTS,
   };
 }
 
@@ -53,9 +55,18 @@ function objectiveFor(g) {
 
 function restAtFire(g) {
   if (!nearestBuilt(g.world, 'campfire', g.player.x, g.player.y, 110)) return false;
+  const shelter = nearestBuilt(g.world, 'shelter', g.player.x, g.player.y, 150);
+  const tier = shelter ? (shelter.tier || g.player.shelterTier || 0) : (g.player.shelterTier || 0);
   g.time = 0.22;
   g.day += 1;
-  g.player.hunger = Math.max(0, g.player.hunger - (g.player.shelter ? 9 : 17));
+  g.wave = g.day;
+  const save = g.player.shelter ? 9 : 17;
+  g.player.hunger = Math.max(0, g.player.hunger - save - (tier >= 2 ? 4 : 0));
+  if (tier >= 2) g.player.hp = Math.min(100, g.player.hp + (SHELTER_REST_HEAL[tier] || 0));
+  g.threatsRepelled = (g.threatsRepelled || 0) + (g.threatsThisNight || 0);
+  g.dawnCard = { night: g.day - 1, shelterTier: g.player.shelterTier || 0, threats: g.threatsThisNight || 0, hunger: Math.round(g.player.hunger) };
+  g.dawnTimer = 4;
+  g.threatsThisNight = 0;
   g.toast = { text: 'DAWN REACHED  ·  HUNGER SPENT', t: 2.4 };
   return true;
 }
@@ -111,7 +122,14 @@ function step(g, input, dt) {
   g.elapsed += dt;
   const previous = g.time;
   g.time = (g.time + dt / DAY_SECONDS) % 1;
-  if (g.time < previous) g.day += 1;
+  if (g.time < previous) {
+    g.day += 1;
+    g.wave = g.day;
+    g.threatsRepelled = (g.threatsRepelled || 0) + (g.threatsThisNight || 0);
+    g.dawnCard = { night: g.day - 1, shelterTier: g.player.shelterTier || 0, threats: g.threatsThisNight || 0, hunger: Math.round(g.player.hunger) };
+    g.dawnTimer = 4;
+    g.threatsThisNight = 0;
+  }
   const phase = g.elapsed % 130;
   g.weather = phase > 82 && phase < 108 ? 'rain' : 'clear';
   updatePlayer(g.player, dt, input, g.world, g);
@@ -124,6 +142,10 @@ function step(g, input, dt) {
   if (g.fx.gather) {
     g.fx.gather.t -= dt;
     if (g.fx.gather.t <= 0) g.fx.gather = null;
+  }
+  if (g.dawnTimer) {
+    g.dawnTimer = Math.max(0, g.dawnTimer - dt);
+    if (g.dawnTimer <= 0) g.dawnCard = null;
   }
   g.objective = objectiveFor(g);
   const targetX = Math.max(0, Math.min(WORLD.width - CANVAS.width, g.player.x - CANVAS.width / 2));

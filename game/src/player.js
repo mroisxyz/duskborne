@@ -1,7 +1,7 @@
 // Hunger falls faster than health, making food a constant decision.
 // Keeps the wanderer's movement, pack and survival maths in one place.
 // The wanderer: movement, survival decay, four-slot pack and damage.
-import { WORLD } from './config.js';
+import { WORLD, SHELTER_HUNGER_SAVE } from './config.js';
 import { inWater } from './world.js';
 
 // Character is drawn 3x larger; hitbox stays unchanged.
@@ -10,7 +10,7 @@ export function createPlayer() {
     x: 520, y: 430, vx: 0, vy: 0, facing: 0,
     hp: 100, hunger: 86, slots: [null, null, null, null], selected: 0,
     attackCd: 0, attackArc: 0, hitFlash: 0, knockX: 0, knockY: 0,
-    hasCampfire: false, spear: false, lantern: false, shelter: false,
+    hasCampfire: false, spear: false, lantern: false, shelter: false, shelterTier: 0,
     drawScale: 3,
   };
 }
@@ -97,7 +97,7 @@ export function updatePlayer(player, dt, input, world, game) {
   player.hitFlash = Math.max(0, player.hitFlash - dt);
 
   const rainCost = game.weather === 'rain' ? 0.9 : 0;
-  const shelterSaving = player.shelter ? 0.75 : 0;
+  const shelterSaving = SHELTER_HUNGER_SAVE[player.shelterTier || 0] || 0;
   player.hunger = Math.max(0, player.hunger - dt * (1.55 + rainCost - shelterSaving));
   const starvation = player.hunger <= 0 ? 2.4 : 0;
   player.hp = Math.max(0, player.hp - dt * (0.27 + starvation));

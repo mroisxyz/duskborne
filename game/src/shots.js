@@ -11,12 +11,13 @@ function baseState(seed) {
   const creatures = createCreatures(seed);
   return {
     seed, world, player, creatures,
-    time: 0.42, day: 3, elapsed: 11.4,
+    time: 0.42, day: 1, elapsed: 11.4, wave: 1, night: 0,
     camera: { x: 0, y: 100, zoom: 1 },
     weather: 'clear', shake: 0, toast: null, recipeIndex: 0,
     objective: 'Gather timber and ore, then raise a campfire',
     fx: { gather: null }, lastHit: null, paused: false, shot: true,
-    crackRing: false,
+    crackRing: false, threatsRepelled: 0, threatsThisNight: 0,
+    dawnCard: null, dawnTimer: 0,
   };
 }
 
@@ -44,9 +45,10 @@ function fireAt(g, x, y) {
   g.player.hasCampfire = true;
 }
 
-function shelterAt(g, x, y) {
-  g.world.built.push({ type: 'shelter', x, y });
+function shelterAt(g, x, y, tier = 1) {
+  g.world.built.push({ type: 'shelter', x, y, tier });
   g.player.shelter = true;
+  g.player.shelterTier = Math.max(g.player.shelterTier || 0, tier);
 }
 
 export function shotSetup(name, seed = 1) {
@@ -63,18 +65,19 @@ export function shotSetup(name, seed = 1) {
     g.player.y = 430;
     g.player.hp = 92;
     g.player.hunger = 74;
+    g.player.lantern = true;
     addItem(g.player, 'timber', 4);
     addItem(g.player, 'ore', 2);
     addItem(g.player, 'fibre', 1);
     addItem(g.player, 'berries', 3);
     g.world.sites[0].amount = 3;
     fireAt(g, 642, 438);
-    shelterAt(g, 560, 372);
+    shelterAt(g, 560, 372, 3);
     put(hound, 1218, 416, Math.PI, 1.05);
     put(wasp, 1010, 470, -0.4);
     toward(hound, g.player, 150);
     toward(wasp, g.player, 150);
-    g.objective = 'Build a shelter - Mire Wasp closing in';
+    g.objective = 'Hold the fire - Gloomhound at the edge';
     g.time = 0.42;
   } else if (name === 'gather') {
     g.player.x = 560;
@@ -89,6 +92,7 @@ export function shotSetup(name, seed = 1) {
     addItem(g.player, 'berries', 2);
     g.world.sites[0].amount = 2;
     fireAt(g, 520, 448);
+    shelterAt(g, 700, 360, 1);
     put(hound, 1680, 760, Math.PI);
     put(wasp, 1030, 486, 0.2);
     toward(wasp, g.player, 150);
@@ -105,19 +109,25 @@ export function shotSetup(name, seed = 1) {
     g.player.y = 440;
     g.player.hp = 79;
     g.player.hunger = 51;
+    g.player.lantern = true;
     addItem(g.player, 'timber', 2);
     addItem(g.player, 'ore', 1);
     addItem(g.player, 'fibre', 2);
     addItem(g.player, 'berries', 1);
     fireAt(g, 690, 442);
+    shelterAt(g, 620, 360, 2);
     put(hound, 920, 410, Math.PI, 1.2);
     hound.glowingEyes = true;
     put(wasp, 1016, 472, -0.6);
+    wasp.glowingEyes = true;
     toward(wasp, g.player, 150);
     g.objective = 'Hold the fire - Gloomhound at the edge';
     g.time = 0.855;
     g.elapsed = 24.6;
-  } else if (name === 'danger') {
+    g.weather = 'rain';
+    g.wave = 2;
+    g.day = 2;
+  } else if (name === 'dawn') {
     g.player.x = 600;
     g.player.y = 430;
     g.player.hp = 46;
@@ -126,11 +136,13 @@ export function shotSetup(name, seed = 1) {
     g.player.attackArc = 0.28;
     g.player.attackCd = 0.4;
     g.player.facing = 0.25;
+    g.player.shelter = true;
+    g.player.shelterTier = 3;
     addItem(g.player, 'timber', 2);
     addItem(g.player, 'ore', 1);
     addItem(g.player, 'fibre', 1);
     fireAt(g, 690, 430);
-    shelterAt(g, 620, 360);
+    shelterAt(g, 620, 360, 3);
     put(hound, 654, 462, Math.PI, 1.2);
     put(wasp, 980, 500, -0.5);
     toward(hound, g.player, 150);
@@ -141,9 +153,13 @@ export function shotSetup(name, seed = 1) {
     g.lastHit = 'hound';
     g.camera = { x: 70, y: 130, zoom: 1.18 };
     g.objective = 'Strike the Gloomhound - keep fire alive';
-    g.time = 0.9;
+    g.time = 0.23;
     g.elapsed = 37.2;
     g.crackRing = true;
+    g.day = 3;
+    g.wave = 3;
+    g.dawnCard = { night: 2, shelterTier: 3, threats: 3, hunger: 38 };
+    g.dawnTimer = 10;
   }
   return g;
 }

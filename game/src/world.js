@@ -115,6 +115,7 @@ export function lightSources(world, player) {
   for (const item of world.built) {
     if (item.type === 'campfire') lights.push({ x: item.x, y: item.y, r: 235, power: 1 });
     if (item.type === 'lantern') lights.push({ x: item.x, y: item.y, r: 150, power: 0.7 });
+    if (item.type === 'shelter') lights.push({ x: item.x, y: item.y - 10, r: 110 + (item.tier || 1) * 28, power: 0.45 + (item.tier || 1) * 0.12 });
   }
   if (player.lantern) lights.push({ x: player.x, y: player.y, r: 175, power: 0.75 });
   return lights;
