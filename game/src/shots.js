@@ -1,0 +1,120 @@
+// Each route changes only state, never the rendering path.
+// Freezes deterministic game states for the four review frames.
+// Deterministic screenshot states: four real game renders, one frame each.
+import { createWorld } from './world.js';
+import { createPlayer, addItem } from './player.js';
+import { createCreatures } from './creatures.js';
+
+function baseState(seed) {
+  const world = createWorld(seed);
+  const player = createPlayer();
+  const creatures = createCreatures(seed);
+  return {
+    seed, world, player, creatures,
+    time: 0.42, day: 3, elapsed: 11.4,
+    camera: { x: 0, y: 100, zoom: 1 },
+    weather: 'clear', shake: 0, toast: null, recipeIndex: 0,
+    objective: 'Gather timber and ore, then raise a campfire',
+    fx: { gather: null }, lastHit: null, paused: false, shot: true,
+  };
+}
+
+function put(creature, x, y, facing, scale = 1) {
+  creature.x = x;
+  creature.y = y;
+  creature.facing = facing;
+  creature.scale = scale;
+  creature.respawn = 0;
+}
+
+function fireAt(g, x, y) {
+  g.world.built.push({ type: 'campfire', x, y });
+  g.player.hasCampfire = true;
+}
+
+export function shotSetup(name, seed = 1) {
+  const g = baseState(seed);
+  const hound = g.creatures[0];
+  const houndTwo = g.creatures[1];
+  const wasp = g.creatures[2];
+  const waspTwo = g.creatures[3];
+  put(houndTwo, 1660, 820, Math.PI);
+  put(waspTwo, 1440, 640, 0);
+
+  if (name === 'cover') {
+    g.player.x = 520;
+    g.player.y = 430;
+    g.player.hp = 92;
+    g.player.hunger = 74;
+    addItem(g.player, 'timber', 4);
+    addItem(g.player, 'ore', 2);
+    addItem(g.player, 'fibre', 1);
+    addItem(g.player, 'berries', 3);
+    g.world.sites[0].amount = 3;
+    fireAt(g, 642, 438);
+    put(hound, 1218, 416, Math.PI, 1.05);
+    put(wasp, 1010, 470, -0.4);
+    g.objective = 'Build a shelter before dusk — timber + fibre';
+    g.time = 0.42;
+  } else if (name === 'gather') {
+    g.player.x = 600;
+    g.player.y = 350;
+    g.player.hp = 88;
+    g.player.hunger = 66;
+    g.player.facing = 0;
+    g.player.selected = 0;
+    addItem(g.player, 'timber', 6);
+    addItem(g.player, 'ore', 3);
+    addItem(g.player, 'fibre', 2);
+    addItem(g.player, 'berries', 2);
+    g.world.sites[0].amount = 2;
+    fireAt(g, 520, 448);
+    put(hound, 1680, 760, Math.PI);
+    put(wasp, 1030, 486, 0.2);
+    g.fx.gather = { x: 690, y: 348, label: 'TIMBER', count: 1, t: 0.85 };
+    g.toast = { text: 'CAMPFIRE RAISED  ·  LIGHT HOLDS THE DARK BACK', t: 2.2 };
+    g.camera = { x: 88, y: 62, zoom: 1.25 };
+    g.objective = 'Campfire raised — gather fibre for a shelter';
+    g.time = 0.5;
+    g.recipeIndex = 3;
+  } else if (name === 'night') {
+    g.player.x = 610;
+    g.player.y = 440;
+    g.player.hp = 79;
+    g.player.hunger = 51;
+    addItem(g.player, 'timber', 2);
+    addItem(g.player, 'ore', 1);
+    addItem(g.player, 'fibre', 2);
+    addItem(g.player, 'berries', 1);
+    fireAt(g, 690, 442);
+    put(hound, 886, 420, Math.PI, 1.05);
+    put(wasp, 1016, 472, -0.6);
+    g.objective = 'Hold the fire through the night';
+    g.time = 0.855;
+    g.elapsed = 24.6;
+  } else if (name === 'danger') {
+    g.player.x = 600;
+    g.player.y = 430;
+    g.player.hp = 46;
+    g.player.hunger = 38;
+    g.player.hitFlash = 0.95;
+    g.player.attackArc = 0.28;
+    g.player.attackCd = 0.4;
+    g.player.facing = 0.25;
+    addItem(g.player, 'timber', 2);
+    addItem(g.player, 'ore', 1);
+    addItem(g.player, 'fibre', 1);
+    fireAt(g, 690, 430);
+    put(hound, 654, 462, Math.PI, 1.5);
+    put(wasp, 980, 500, -0.5);
+    g.weather = 'rain';
+    g.shake = 7;
+    g.toast = { text: 'GLOOMHOUND STRIKE  -12 HEALTH', t: 1.9 };
+    g.lastHit = 'hound';
+    g.camera = { x: 70, y: 130, zoom: 1.18 };
+    g.objective = 'Strike back — keep the fire alive';
+    g.time = 0.9;
+    g.elapsed = 37.2;
+  }
+  return g;
+}
