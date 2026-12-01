@@ -16,6 +16,7 @@ function baseState(seed) {
     weather: 'clear', shake: 0, toast: null, recipeIndex: 0,
     objective: 'Gather timber and ore, then raise a campfire',
     fx: { gather: null }, lastHit: null, paused: false, shot: true,
+    crackRing: false,
   };
 }
 
@@ -25,11 +26,27 @@ function put(creature, x, y, facing, scale = 1) {
   creature.facing = facing;
   creature.scale = scale;
   creature.respawn = 0;
+  creature.glowingEyes = false;
+}
+
+function toward(creature, player, amount = 150) {
+  const dx = creature.x - player.x;
+  const dy = creature.y - player.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const nd = Math.max(0, d - amount);
+  creature.x = player.x + (dx / d) * nd;
+  creature.y = player.y + (dy / d) * nd;
+  creature.scale = 1.2;
 }
 
 function fireAt(g, x, y) {
   g.world.built.push({ type: 'campfire', x, y });
   g.player.hasCampfire = true;
+}
+
+function shelterAt(g, x, y) {
+  g.world.built.push({ type: 'shelter', x, y });
+  g.player.shelter = true;
 }
 
 export function shotSetup(name, seed = 1) {
@@ -52,13 +69,16 @@ export function shotSetup(name, seed = 1) {
     addItem(g.player, 'berries', 3);
     g.world.sites[0].amount = 3;
     fireAt(g, 642, 438);
+    shelterAt(g, 560, 372);
     put(hound, 1218, 416, Math.PI, 1.05);
     put(wasp, 1010, 470, -0.4);
-    g.objective = 'Build a shelter before dusk — timber + fibre';
+    toward(hound, g.player, 150);
+    toward(wasp, g.player, 150);
+    g.objective = 'Build a shelter - Mire Wasp closing in';
     g.time = 0.42;
   } else if (name === 'gather') {
-    g.player.x = 600;
-    g.player.y = 350;
+    g.player.x = 560;
+    g.player.y = 340;
     g.player.hp = 88;
     g.player.hunger = 66;
     g.player.facing = 0;
@@ -71,10 +91,13 @@ export function shotSetup(name, seed = 1) {
     fireAt(g, 520, 448);
     put(hound, 1680, 760, Math.PI);
     put(wasp, 1030, 486, 0.2);
+    toward(wasp, g.player, 150);
+    toward(hound, g.player, 150);
+    g.world.decor.push({ x: 560, y: 340, kind: 'glowmoss', size: 14, turn: 0 });
     g.fx.gather = { x: 690, y: 348, label: 'TIMBER', count: 1, t: 0.85 };
-    g.toast = { text: 'CAMPFIRE RAISED  ·  LIGHT HOLDS THE DARK BACK', t: 2.2 };
-    g.camera = { x: 88, y: 62, zoom: 1.25 };
-    g.objective = 'Campfire raised — gather fibre for a shelter';
+    g.toast = { text: 'CAMPFIRE RAISED  -  LIGHT HOLDS THE DARK BACK', t: 2.2 };
+    g.camera = { x: 88, y: 62, zoom: 1.35 };
+    g.objective = 'Campfire raised - gather fibre for a shelter';
     g.time = 0.5;
     g.recipeIndex = 3;
   } else if (name === 'night') {
@@ -87,9 +110,11 @@ export function shotSetup(name, seed = 1) {
     addItem(g.player, 'fibre', 2);
     addItem(g.player, 'berries', 1);
     fireAt(g, 690, 442);
-    put(hound, 886, 420, Math.PI, 1.05);
+    put(hound, 920, 410, Math.PI, 1.2);
+    hound.glowingEyes = true;
     put(wasp, 1016, 472, -0.6);
-    g.objective = 'Hold the fire through the night';
+    toward(wasp, g.player, 150);
+    g.objective = 'Hold the fire - Gloomhound at the edge';
     g.time = 0.855;
     g.elapsed = 24.6;
   } else if (name === 'danger') {
@@ -105,16 +130,20 @@ export function shotSetup(name, seed = 1) {
     addItem(g.player, 'ore', 1);
     addItem(g.player, 'fibre', 1);
     fireAt(g, 690, 430);
-    put(hound, 654, 462, Math.PI, 1.5);
+    shelterAt(g, 620, 360);
+    put(hound, 654, 462, Math.PI, 1.2);
     put(wasp, 980, 500, -0.5);
+    toward(hound, g.player, 150);
+    toward(wasp, g.player, 150);
     g.weather = 'rain';
     g.shake = 7;
-    g.toast = { text: 'GLOOMHOUND STRIKE  -12 HEALTH', t: 1.9 };
+    g.toast = { text: 'GLOOMHOUND STRIKE  -12 HEALTH', t: 1.9, red: true };
     g.lastHit = 'hound';
     g.camera = { x: 70, y: 130, zoom: 1.18 };
-    g.objective = 'Strike back — keep the fire alive';
+    g.objective = 'Strike the Gloomhound - keep fire alive';
     g.time = 0.9;
     g.elapsed = 37.2;
+    g.crackRing = true;
   }
   return g;
 }

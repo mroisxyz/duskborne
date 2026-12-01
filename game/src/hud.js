@@ -132,7 +132,7 @@ export function drawHUD(ctx, g) {
   ctx.fillText('DUSKBORNE', 40, 47);
   ctx.font = '10px ui-monospace, monospace';
   ctx.fillStyle = PAL.inkSoft;
-  ctx.fillText('FIELD CHRONICLE · CHART 07', 40, 66);
+  ctx.fillText('FIELD CHRONICLE - CHART 07', 40, 66);
   bar(ctx, 40, 94, 268, 13, p.hp / 100, PAL.hp, 'HEALTH');
   bar(ctx, 40, 125, 268, 13, p.hunger / 100, PAL.hunger, 'HUNGER');
 
@@ -149,7 +149,7 @@ export function drawHUD(ctx, g) {
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = PAL.ink;
-  ctx.font = 'bold 15px Georgia, serif';
+  ctx.font = 'bold 18px Georgia, serif';
   ctx.fillText(g.objective, 474, 48);
 
   panel(ctx, 972, 22, 284, 124);
@@ -159,7 +159,7 @@ export function drawHUD(ctx, g) {
   ctx.fillText(clockText(g), 1048, 67);
   ctx.font = '11px ui-monospace, monospace';
   ctx.fillStyle = PAL.inkSoft;
-  ctx.fillText('DAY ' + g.day + '  ·  ' + (g.weather === 'rain' ? 'RAIN' : 'CLEAR'), 1048, 94);
+  ctx.fillText('DAY ' + g.day + '  -  ' + (g.weather === 'rain' ? 'RAIN' : 'CLEAR'), 1048, 94);
   ctx.fillText('SUNRISE 05:16', 1048, 113);
 
   const threat = nearestThreat(g);
@@ -178,7 +178,7 @@ export function drawHUD(ctx, g) {
   panel(ctx, 24, 586, 430, 110);
   ctx.fillStyle = PAL.ink;
   ctx.font = 'bold 11px ui-monospace, monospace';
-  ctx.fillText('PACK · 4 SLOTS', 40, 603);
+  ctx.fillText('PACK - 4 SLOTS', 40, 603);
   for (let i = 0; i < 4; i++) {
     const sx = 40 + i * 84;
     const sy = 616;
@@ -199,6 +199,11 @@ export function drawHUD(ctx, g) {
       ctx.textAlign = 'right';
       ctx.fillText(String(slot.count), sx + 66, sy + 58);
       ctx.textAlign = 'left';
+      ctx.fillStyle = PAL.inkSoft;
+      ctx.font = '9px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ITEMS[slot.item].label, sx + 36, sy + 66);
+      ctx.textAlign = 'left';
     } else {
       ctx.fillStyle = 'rgba(29,43,40,0.3)';
       ctx.font = '10px ui-monospace, monospace';
@@ -214,7 +219,7 @@ export function drawHUD(ctx, g) {
   panel(ctx, 470, 586, 786, 110);
   ctx.fillStyle = PAL.ink;
   ctx.font = 'bold 11px ui-monospace, monospace';
-  ctx.fillText('CRAFT · TAB TO CHANGE · C TO BUILD', 486, 602);
+  ctx.fillText('CRAFT - TAB TO CHANGE - C TO BUILD', 486, 602);
   for (let i = 0; i < RECIPES.length; i++) {
     const recipe = RECIPES[i];
     const cx = 486 + i * 190;
@@ -231,12 +236,12 @@ export function drawHUD(ctx, g) {
     ctx.fillText(recipe.label, cx + 9, 626);
     ctx.fillStyle = ready ? '#3f6b4e' : PAL.inkSoft;
     ctx.font = '10px ui-monospace, monospace';
-    const cost = Object.entries(recipe.cost).map(([k, v]) => v + ' ' + ITEMS[k].label.slice(0, 3)).join(' · ');
+    const cost = Object.entries(recipe.cost).map(([k, v]) => v + ' ' + ITEMS[k].label.slice(0, 3)).join(' - ');
     ctx.fillText(cost, cx + 9, 644);
   }
   ctx.fillStyle = PAL.inkSoft;
   ctx.font = '11px ui-monospace, monospace';
-  ctx.fillText('WASD move · E gather/rest · C craft · SPACE strike · Q eat · 1-4 pack · P pause · R restart', 486, 677);
+  ctx.fillText('WASD move - E gather/rest - C craft - SPACE strike - Q eat - 1-4 pack - P pause - R restart', 486, 677);
 
   if (g.paused) {
     ctx.fillStyle = 'rgba(12,18,22,0.55)';

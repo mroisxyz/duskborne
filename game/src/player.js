@@ -4,12 +4,14 @@
 import { WORLD } from './config.js';
 import { inWater } from './world.js';
 
+// Character is drawn 3x larger; hitbox stays unchanged.
 export function createPlayer() {
   return {
     x: 520, y: 430, vx: 0, vy: 0, facing: 0,
     hp: 100, hunger: 86, slots: [null, null, null, null], selected: 0,
     attackCd: 0, attackArc: 0, hitFlash: 0, knockX: 0, knockY: 0,
     hasCampfire: false, spear: false, lantern: false, shelter: false,
+    drawScale: 3,
   };
 }
 
